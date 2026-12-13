@@ -110,7 +110,7 @@ function light(names, edgeTrail = true) {
   });
 }
 function build(lead) {
-  const entries = run.log.filter((x) => x.lead === lead);
+  const entries = run.log.filter((x) => x.lead === lead && x.payload?.type !== "template"); // owner alert is shown at the end
   const lastIn = entries.map((x) => x.dir).lastIndexOf("in");
   const q = [];
   entries.forEach((e, i) => {

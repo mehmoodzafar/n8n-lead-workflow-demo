@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>n8n Workflow: WhatsApp Lead Qualifier to Google Sheets (replay of a real test run)</title>
+<meta name="description" content="The real 24-node n8n workflow, clickable, with a step-by-step replay of its recorded test run (12 of 12 checks passed). Sample business, test data.">
+<link rel="stylesheet" href="style.css">
+<style>
+.canvas-wrap{overflow:auto;background:#fafbfb;background-image:radial-gradient(#d9dfdc 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:12px;height:430px;position:relative}
+#canvas{position:relative;transform-origin:0 0}
+.node{position:absolute;width:190px;min-height:62px;background:#fff;border:2px solid #cfd8d4;border-radius:10px;padding:7px 9px;font-size:13px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.node small{display:block;color:var(--mute);font-size:11px}
+.node:hover{border-color:#8fb9aa}
+.node.sel{border-color:#1d4ed8}
+.node.lit{border-color:var(--accent);box-shadow:0 0 0 5px #0f7b5f33}
+.node.ran{border-color:#7fc4ad}
+.node.off{opacity:.55;border-style:dashed}
+.sticky{position:absolute;background:#fff8d6;border:1px solid #f0e2a0;border-radius:8px;padding:8px 10px;font-size:12px;color:#5b5121;overflow:hidden;white-space:pre-wrap}
+svg.edges{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+svg.edges path{fill:none;stroke:#b9c6c0;stroke-width:2}
+svg.edges path.lit{stroke:var(--accent);stroke-width:3}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.ctrl select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
+.grid2{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:18px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+#insp pre{font:12px/1.4 var(--mono);background:#f7f9f8;border:1px solid var(--line);border-radius:8px;padding:8px;white-space:pre-wrap;max-height:380px;overflow:auto}
+.checks li{list-style:none;margin:2px 0;font-size:13.5px}
+.checks{padding:0;margin:0}
+.ms{font-size:11px;color:var(--mute)}
+.btns{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.btns span{border:1px solid #cfe3dc;border-radius:7px;padding:5px;text-align:center;color:#0a6e8a;font-size:13.5px;background:#fff}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div>
+    <h1>n8n Workflow: WhatsApp Lead Qualifier to Google Sheets</h1>
+    <p>The real workflow (24 nodes) and a replay of its recorded test run. Sample business, test data. Built solo by Mehmood Zafar.</p>
+  </div>
+  <span class="badge">Replay of a real run, 4 Nov 2026</span>
+  <div class="links">
+    <a class="btn" href="workflow.json" download="lead-qualifier-workflow.json">Download workflow.json</a>
+    <a class="btn" href="https://github.com/mehmoodzafar/n8n-lead-workflow-demo" target="_blank" rel="noopener">Code on GitHub</a>
+  </div>
+</div></header>
+
+<main>
+<div class="ctrl">
+  <select id="lead"></select>
+  <button class="btn primary" id="play">&#9654; Replay this lead</button>
+  <button class="btn" id="step">Next step</button>
+  <button class="btn" id="fit">Fit to screen</button>
+  <span class="note" id="status" style="color:var(--mute);font-size:13.5px">Click any node to see its settings and code.</span>
+</div>
+<div class="canvas-wrap" id="wrap"><div id="canvas"></div></div>
+
+<div class="grid2" style="margin-top:18px">
+  <section>
+    <div class="phone" style="height:560px">
+      <div class="bar"><div class="av">SS</div><div><b>Summit Home Solar</b><span id="who">Recorded chat</span></div></div>
+      <div id="chat"></div>
+    </div>
+  </section>
+  <section class="card">
+    <div class="tabs">
+      <button data-pane="p-node" class="on">Node</button>
+      <button data-pane="p-checks">Test checks</button>
+      <button data-pane="p-sheet">Google Sheet rows</button>
+    </div>
+    <div class="pane on" id="p-node"><div id="insp"><div class="empty">Click a node on the canvas.</div></div></div>
+    <div class="pane" id="p-checks"><p class="note" id="ran"></p><ul class="checks" id="checks"></ul></div>
+    <div class="pane" id="p-sheet"><p class="note">Read back from the real Google Sheet after the run. Fictional 555 numbers.</p><div class="scroll"><table class="sheet" id="sheet"></table></div></div>
+  </section>
+</div>
+
+<div class="honest card">
+  <h3>How this run was made (honest version)</h3>
+  <ul>
+    <li>Self-hosted n8n 2.46.6, workflow published and called on its production webhook URL with Meta-format, signed payloads. 52 executions, all <i>success</i>. 12 of 12 checks passed.</li>
+    <li>The chat on this page is the recorded log of that run: real webhook calls in, real Graph API payloads out, with timings.</li>
+    <li>WhatsApp replies went to a local stand-in for graph.facebook.com that checks the token and answers like Meta. Nothing was sent to real phones.</li>
+    <li>Rows were really written to a Google Sheet and read back. In the test this used the "gws CLI" step (shown dashed: it is switched off in the download, where the normal Google Sheets node is on). The Google Sheets node itself was not run in this test.</li>
+  </ul>
+</div>
+</main>
+<footer>n8n, WhatsApp Cloud API, Google Sheets. No community nodes.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

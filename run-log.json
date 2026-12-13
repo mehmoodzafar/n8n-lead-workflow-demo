@@ -1,0 +1,761 @@
+{
+  "ranAt": "2026-11-04T16:25:04.792Z",
+  "n8nVersion": "2.46.6",
+  "checks": [
+    {
+      "name": "handshake returns the challenge",
+      "ok": true
+    },
+    {
+      "name": "handshake with wrong token is refused",
+      "ok": true
+    },
+    {
+      "name": "unsigned webhook is rejected (401)",
+      "ok": true
+    },
+    {
+      "name": "webhook signed with the wrong secret is rejected (401)",
+      "ok": true
+    },
+    {
+      "name": "duplicate webhook delivery answered once",
+      "ok": true
+    },
+    {
+      "name": "Jason scored Hot (closing message)",
+      "ok": true
+    },
+    {
+      "name": "Maria scored Cold (closing message)",
+      "ok": true
+    },
+    {
+      "name": "Dana scored Warm (closing message)",
+      "ok": true
+    },
+    {
+      "name": "exactly one owner alert, for Jason",
+      "ok": true
+    },
+    {
+      "name": "bad ZIP got a retry message",
+      "ok": true
+    },
+    {
+      "name": "reply buttons and list sent in Meta format",
+      "ok": true
+    },
+    {
+      "name": "3 rows written to the real Google Sheet (Hot, Cold, Warm)",
+      "ok": true
+    }
+  ],
+  "log": [
+    {
+      "lead": "Jason Miller",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 54,
+      "text": "Hi, saw your ad. How much for solar?"
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "out",
+      "ms": 132,
+      "to": "15125550148",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550148",
+        "type": "text",
+        "text": {
+          "body": "Hi! Thanks for messaging Summit Home Solar ☀️ 5 quick questions and we can give you a real quote. What's your first name?",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 58,
+      "text": "Jason"
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "out",
+      "ms": 124,
+      "to": "15125550148",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550148",
+        "type": "text",
+        "text": {
+          "body": "Nice to meet you, Jason! What's your ZIP code?",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 54,
+      "text": "787"
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "out",
+      "ms": 125,
+      "to": "15125550148",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550148",
+        "type": "text",
+        "text": {
+          "body": "Please send a 5-digit ZIP code, like 78731.",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 52,
+      "text": "78731"
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "out",
+      "ms": 118,
+      "to": "15125550148",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550148",
+        "type": "text",
+        "text": {
+          "body": "What's your average electric bill per month? A rough number is fine.",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 48,
+      "text": "about $180"
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "out",
+      "ms": 115,
+      "to": "15125550148",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550148",
+        "type": "interactive",
+        "interactive": {
+          "type": "button",
+          "body": {
+            "text": "Do you own the home?"
+          },
+          "action": {
+            "buttons": [
+              {
+                "type": "reply",
+                "reply": {
+                  "id": "yes",
+                  "title": "Yes, I own it"
+                }
+              },
+              {
+                "type": "reply",
+                "reply": {
+                  "id": "no",
+                  "title": "No, I rent"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 66,
+      "text": "Yes, I own it"
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "out",
+      "ms": 175,
+      "to": "15125550148",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550148",
+        "type": "interactive",
+        "interactive": {
+          "type": "list",
+          "body": {
+            "text": "Last one: when would you like solar installed?"
+          },
+          "action": {
+            "button": "Choose",
+            "sections": [
+              {
+                "title": "Options",
+                "rows": [
+                  {
+                    "id": "asap",
+                    "title": "As soon as possible"
+                  },
+                  {
+                    "id": "3m",
+                    "title": "Within 3 months"
+                  },
+                  {
+                    "id": "6m",
+                    "title": "Within 6 months"
+                  },
+                  {
+                    "id": "later",
+                    "title": "Just looking"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 51,
+      "text": "As soon as possible"
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "out",
+      "ms": 118,
+      "to": "15125550148",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550148",
+        "type": "text",
+        "text": {
+          "body": "Thank you, Jason! You're a great fit. Mike from our team will call you within 15 minutes 📞",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Jason Miller",
+      "dir": "out",
+      "ms": 1729,
+      "to": "15125550100",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550100",
+        "type": "template",
+        "template": {
+          "name": "hot_lead_alert",
+          "language": {
+            "code": "en_US"
+          },
+          "components": [
+            {
+              "type": "body",
+              "parameters": [
+                {
+                  "type": "text",
+                  "text": "Jason"
+                },
+                {
+                  "type": "text",
+                  "text": "100"
+                },
+                {
+                  "type": "text",
+                  "text": "ZIP 78731, bill $180/mo, as soon as possible"
+                },
+                {
+                  "type": "text",
+                  "text": "+1 512 555 0148"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 53,
+      "text": "hello"
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "out",
+      "ms": 130,
+      "to": "17375550112",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "17375550112",
+        "type": "text",
+        "text": {
+          "body": "Hi! Thanks for messaging Summit Home Solar ☀️ 5 quick questions and we can give you a real quote. What's your first name?",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 44,
+      "text": "maria"
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "out",
+      "ms": 108,
+      "to": "17375550112",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "17375550112",
+        "type": "text",
+        "text": {
+          "body": "Nice to meet you, Maria! What's your ZIP code?",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 50,
+      "text": "78745"
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "out",
+      "ms": 123,
+      "to": "17375550112",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "17375550112",
+        "type": "text",
+        "text": {
+          "body": "What's your average electric bill per month? A rough number is fine.",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 49,
+      "text": "60"
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "out",
+      "ms": 118,
+      "to": "17375550112",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "17375550112",
+        "type": "interactive",
+        "interactive": {
+          "type": "button",
+          "body": {
+            "text": "Do you own the home?"
+          },
+          "action": {
+            "buttons": [
+              {
+                "type": "reply",
+                "reply": {
+                  "id": "yes",
+                  "title": "Yes, I own it"
+                }
+              },
+              {
+                "type": "reply",
+                "reply": {
+                  "id": "no",
+                  "title": "No, I rent"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 48,
+      "text": "no"
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "out",
+      "ms": 113,
+      "to": "17375550112",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "17375550112",
+        "type": "interactive",
+        "interactive": {
+          "type": "list",
+          "body": {
+            "text": "Last one: when would you like solar installed?"
+          },
+          "action": {
+            "button": "Choose",
+            "sections": [
+              {
+                "title": "Options",
+                "rows": [
+                  {
+                    "id": "asap",
+                    "title": "As soon as possible"
+                  },
+                  {
+                    "id": "3m",
+                    "title": "Within 3 months"
+                  },
+                  {
+                    "id": "6m",
+                    "title": "Within 6 months"
+                  },
+                  {
+                    "id": "later",
+                    "title": "Just looking"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 48,
+      "text": "just looking"
+    },
+    {
+      "lead": "Maria Lopez",
+      "dir": "out",
+      "ms": 110,
+      "to": "17375550112",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "17375550112",
+        "type": "text",
+        "text": {
+          "body": "Thank you, Maria! Solar works best for homeowners, so we may not be the right fit yet. Message us any time.",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 50,
+      "text": "Info please"
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "out",
+      "ms": 119,
+      "to": "15125550193",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550193",
+        "type": "text",
+        "text": {
+          "body": "Hi! Thanks for messaging Summit Home Solar ☀️ 5 quick questions and we can give you a real quote. What's your first name?",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 48,
+      "text": "Dana"
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "out",
+      "ms": 108,
+      "to": "15125550193",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550193",
+        "type": "text",
+        "text": {
+          "body": "Nice to meet you, Dana! What's your ZIP code?",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 47,
+      "text": "78704"
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "out",
+      "ms": 109,
+      "to": "15125550193",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550193",
+        "type": "text",
+        "text": {
+          "body": "What's your average electric bill per month? A rough number is fine.",
+          "preview_url": false
+        }
+      }
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 52,
+      "text": "around 70 dollars"
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "out",
+      "ms": 114,
+      "to": "15125550193",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550193",
+        "type": "interactive",
+        "interactive": {
+          "type": "button",
+          "body": {
+            "text": "Do you own the home?"
+          },
+          "action": {
+            "buttons": [
+              {
+                "type": "reply",
+                "reply": {
+                  "id": "yes",
+                  "title": "Yes, I own it"
+                }
+              },
+              {
+                "type": "reply",
+                "reply": {
+                  "id": "no",
+                  "title": "No, I rent"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 46,
+      "text": "Yes, I own it"
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "out",
+      "ms": 113,
+      "to": "15125550193",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550193",
+        "type": "interactive",
+        "interactive": {
+          "type": "list",
+          "body": {
+            "text": "Last one: when would you like solar installed?"
+          },
+          "action": {
+            "button": "Choose",
+            "sections": [
+              {
+                "title": "Options",
+                "rows": [
+                  {
+                    "id": "asap",
+                    "title": "As soon as possible"
+                  },
+                  {
+                    "id": "3m",
+                    "title": "Within 3 months"
+                  },
+                  {
+                    "id": "6m",
+                    "title": "Within 6 months"
+                  },
+                  {
+                    "id": "later",
+                    "title": "Just looking"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "in",
+      "status": 200,
+      "ackMs": 47,
+      "text": "Within 6 months"
+    },
+    {
+      "lead": "Dana Ruiz",
+      "dir": "out",
+      "ms": 109,
+      "to": "15125550193",
+      "payload": {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "to": "15125550193",
+        "type": "text",
+        "text": {
+          "body": "Thank you, Dana! We'll send you a quote by WhatsApp today.",
+          "preview_url": false
+        }
+      }
+    }
+  ],
+  "alerts": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "to": "15125550100",
+      "type": "template",
+      "template": {
+        "name": "hot_lead_alert",
+        "language": {
+          "code": "en_US"
+        },
+        "components": [
+          {
+            "type": "body",
+            "parameters": [
+              {
+                "type": "text",
+                "text": "Jason"
+              },
+              {
+                "type": "text",
+                "text": "100"
+              },
+              {
+                "type": "text",
+                "text": "ZIP 78731, bill $180/mo, as soon as possible"
+              },
+              {
+                "type": "text",
+                "text": "+1 512 555 0148"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "sheetRows": [
+    [
+      "Time",
+      "Name",
+      "WhatsApp",
+      "ZIP",
+      "Bill $/mo",
+      "Owns home",
+      "Timeline",
+      "Score",
+      "Status"
+    ],
+    [
+      "Nov 4, 10:24 AM",
+      "Jason",
+      "+1 512 555 0148",
+      "78731",
+      "180",
+      "Yes, I own it",
+      "As soon as possible",
+      "100",
+      "Hot"
+    ],
+    [
+      "Nov 4, 10:24 AM",
+      "Maria",
+      "+1 737 555 0112",
+      "78745",
+      "60",
+      "No, I rent",
+      "Just looking",
+      "0",
+      "Cold"
+    ],
+    [
+      "Nov 4, 10:24 AM",
+      "Dana",
+      "+1 512 555 0193",
+      "78704",
+      "70",
+      "Yes, I own it",
+      "Within 6 months",
+      "55",
+      "Warm"
+    ]
+  ]
+}

@@ -1,0 +1,914 @@
+{
+  "name": "WhatsApp Lead Qualifier (Hot/Warm/Cold to Google Sheets)",
+  "nodes": [
+    {
+      "id": "d3e41335-e60d-76b2-68ce-5661c9d66765",
+      "name": "Note: webhook",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -250
+      ],
+      "parameters": {
+        "width": 1040,
+        "height": 190,
+        "color": 4,
+        "content": "## 1. Meta webhook\nGET = Meta's one-time handshake (verify token).\nPOST = every incoming WhatsApp message. The X-Hub-Signature-256 HMAC is checked on the raw body. Bad signature = 401. Good = 200 straight away, then the work."
+      }
+    },
+    {
+      "id": "ffae16f8-a1c3-95d7-9ec6-fcca64ab14c3",
+      "name": "Note: chat",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        -250
+      ],
+      "parameters": {
+        "width": 1500,
+        "height": 190,
+        "color": 5,
+        "content": "## 2. The conversation\nEach chat's progress is saved in an n8n Data Table (wa_lead_sessions), so it survives restarts. 5 questions: text, reply buttons, a list. Typed answers work too. Duplicate deliveries from Meta are answered once."
+      }
+    },
+    {
+      "id": "2e1d02ec-1f27-ee3e-c006-ecefd41c4c5b",
+      "name": "Note: lead",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        270
+      ],
+      "parameters": {
+        "width": 1160,
+        "height": 290,
+        "color": 6,
+        "content": "## 3. Save the lead, alert the owner\nScore from the rules in Next step (CONFIG). One row per finished lead in Google Sheets. Hot lead = WhatsApp template alert to the owner (a business must use a template to message first).\nUses the Google Sheets node with your Google login. The gws CLI step was only for our local test and is off."
+      }
+    },
+    {
+      "id": "16547faa-ad02-fa4d-8084-b8d981843acb",
+      "name": "WhatsApp webhook (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "wa-leads",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "a6f0ee30-2288-9ec5-d4da-f0729b385bc8"
+    },
+    {
+      "id": "a1db9e7a-135b-8eba-f2fd-80d11c6da902",
+      "name": "WhatsApp webhook (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wa-leads",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "webhookId": "5470bdd7-f8ee-8d0c-a741-f3be878eefa6"
+    },
+    {
+      "id": "f4f70727-dc34-561d-fde1-a3c529b6205c",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a9dcc7d-f74f-02f6-a791-bbb1e8eeffaf",
+              "name": "verifyToken",
+              "value": "CHANGE-ME-any-word-you-type-in-meta",
+              "type": "string"
+            },
+            {
+              "id": "add959c8-faa1-a100-cc2b-df3a1f5c6d9d",
+              "name": "appSecret",
+              "value": "CHANGE-ME-from-meta-app-settings",
+              "type": "string"
+            },
+            {
+              "id": "c0c95132-6230-71c0-dfcd-19bd8f1d5a70",
+              "name": "graphBase",
+              "value": "https://graph.facebook.com/v25.0",
+              "type": "string"
+            },
+            {
+              "id": "1744958a-dd35-8a5f-6864-3d8368516c40",
+              "name": "phoneNumberId",
+              "value": "YOUR_PHONE_NUMBER_ID",
+              "type": "string"
+            },
+            {
+              "id": "b58f9843-51ea-e596-5412-d946256c2cd3",
+              "name": "ownerPhone",
+              "value": "OWNER_WHATSAPP_NUMBER",
+              "type": "string"
+            },
+            {
+              "id": "cbe171ef-6fb8-0f7f-0b10-844942b32268",
+              "name": "sheetId",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "c49dcf32-bbb5-fa1d-a3f9-96e51d2d557e",
+              "name": "sheetRange",
+              "value": "'Leads (n8n)'!A:I",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b3f44382-7075-91e7-84bb-36bbcdd3245a",
+      "name": "Meta handshake?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4313165b-201e-4bc9-74c4-1cc27a818fd8",
+              "leftValue": "={{ $json.query?.['hub.mode'] ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "24e053c3-7de9-c906-f1cf-b9a3d4843291",
+      "name": "Answer handshake",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -20
+      ],
+      "parameters": {
+        "jsCode": "// Meta calls GET /webhook once when you save the webhook URL.\n// Answer with hub.challenge only if the verify token matches.\nconst s = $('Settings').first().json;\nconst q = s.query || {};\nconst ok = q['hub.mode'] === 'subscribe' && !!s.verifyToken && q['hub.verify_token'] === s.verifyToken;\nreturn [{ json: { status: ok ? 200 : 403, body: ok ? String(q['hub.challenge'] ?? '') : 'Forbidden' } }];\n"
+      }
+    },
+    {
+      "id": "9be12b38-c28c-15e6-8190-722251a433b1",
+      "name": "Reply to Meta",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        -20
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      }
+    },
+    {
+      "id": "2d1509c9-f721-51f9-cbbf-6e763c06a2b2",
+      "name": "Check signature",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Every POST from Meta is signed: X-Hub-Signature-256 = HMAC-SHA256(raw body, App Secret).\n// We check it on the RAW bytes (the Webhook node's \"Raw Body\" option), never on re-built JSON.\nconst crypto = require('crypto');\nconst s = $('Settings').first().json;\nconst item = $input.first();\nlet raw = null;\nconst bin = item.binary && item.binary.data;\nif (bin && bin.data && !bin.id) raw = Buffer.from(bin.data, 'base64');\nelse if (bin) raw = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst got = String((s.headers || {})['x-hub-signature-256'] || '');\nlet ok = false;\nif (raw && s.appSecret) {\n  const want = 'sha256=' + crypto.createHmac('sha256', s.appSecret).update(raw).digest('hex');\n  ok = got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));\n}\nlet body = null;\nif (ok) { try { body = JSON.parse(raw.toString('utf8')); } catch (e) { ok = false; } }\nreturn [{ json: { signatureOk: ok, body } }];\n"
+      }
+    },
+    {
+      "id": "57ef9816-5e78-a119-f6d0-5be7b1a46130",
+      "name": "Signature OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9276cb5b-ea71-3207-00bd-6d5adf2ea15c",
+              "leftValue": "={{ $json.signatureOk }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "0ecd506a-cfef-70a0-6712-d43b59f2c496",
+      "name": "Reject (401)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        360
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Bad signature",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "3d6eddc1-95f6-2595-cc0c-fc216683b6e4",
+      "name": "OK to Meta (200)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1100,
+        140
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "OK",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "02068b3f-f54c-a505-3f83-b26677fe177d",
+      "name": "Read messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        140
+      ],
+      "parameters": {
+        "jsCode": "// Turn Meta's nested payload into one item per incoming message.\n// Status updates (sent, delivered, read) have no \"messages\" and are dropped here.\nconst STALE_MS = 5 * 60 * 1000; // Meta re-delivers old messages after downtime: ignore them\nconst body = $('Check signature').first().json.body || {};\nconst out = [];\nfor (const e of body.entry || []) for (const c of e.changes || []) {\n  const v = c.value || {};\n  const names = Object.fromEntries((v.contacts || []).map((x) => [x.wa_id, (x.profile && x.profile.name) || '']));\n  for (const m of v.messages || []) {\n    const ts = Number(m.timestamp) * 1000;\n    if (!ts || Date.now() - ts > STALE_MS) continue;\n    const ir = m.interactive || {};\n    out.push({ json: {\n      id: m.id, from: m.from, name: names[m.from] || '', ts, type: m.type,\n      text: (m.text && m.text.body) || (ir.button_reply && ir.button_reply.title) || (ir.list_reply && ir.list_reply.title) || (m.button && m.button.text) || '',\n      buttonId: (ir.button_reply && ir.button_reply.id) || (m.button && m.button.payload) || '',\n      listId: (ir.list_reply && ir.list_reply.id) || ''\n    } });\n  }\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "805ef55c-5b54-4377-52a4-8153f75e94e5",
+      "name": "Load chat state",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        140
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "wa_lead_sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.from }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "c290a594-1ad6-eb0d-5fe8-752c15c5fd78",
+      "name": "Next step",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        140
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const CONFIG = {\n \"business\": \"Summit Home Solar\",\n \"timeZone\": \"America/Chicago\",\n \"ownerPhone\": \"15125550100\",\n \"ownerName\": \"Mike\",\n \"alertTemplate\": {\n  \"name\": \"hot_lead_alert\",\n  \"lang\": \"en_US\"\n },\n \"sheet\": {\n  \"id\": \"\",\n  \"range\": \"Leads!A:I\"\n },\n \"questions\": [\n  {\n   \"key\": \"name\",\n   \"type\": \"text\",\n   \"ask\": \"Hi! Thanks for messaging Summit Home Solar ☀️ 5 quick questions and we can give you a real quote. What's your first name?\"\n  },\n  {\n   \"key\": \"zip\",\n   \"type\": \"text\",\n   \"pattern\": \"^\\\\d{5}$\",\n   \"ask\": \"Nice to meet you, {name}! What's your ZIP code?\",\n   \"retry\": \"Please send a 5-digit ZIP code, like 78731.\"\n  },\n  {\n   \"key\": \"bill\",\n   \"type\": \"number\",\n   \"ask\": \"What's your average electric bill per month? A rough number is fine.\",\n   \"retry\": \"Just the number please, like 150.\"\n  },\n  {\n   \"key\": \"owner\",\n   \"type\": \"buttons\",\n   \"ask\": \"Do you own the home?\",\n   \"options\": [\n    {\n     \"id\": \"yes\",\n     \"title\": \"Yes, I own it\"\n    },\n    {\n     \"id\": \"no\",\n     \"title\": \"No, I rent\"\n    }\n   ],\n   \"retry\": \"Please tap one of the buttons.\"\n  },\n  {\n   \"key\": \"timeline\",\n   \"type\": \"list\",\n   \"button\": \"Choose\",\n   \"ask\": \"Last one: when would you like solar installed?\",\n   \"options\": [\n    {\n     \"id\": \"asap\",\n     \"title\": \"As soon as possible\"\n    },\n    {\n     \"id\": \"3m\",\n     \"title\": \"Within 3 months\"\n    },\n    {\n     \"id\": \"6m\",\n     \"title\": \"Within 6 months\"\n    },\n    {\n     \"id\": \"later\",\n     \"title\": \"Just looking\"\n    }\n   ],\n   \"retry\": \"Please pick one from the list.\"\n  }\n ],\n \"scoring\": [\n  {\n   \"key\": \"owner\",\n   \"equals\": \"yes\",\n   \"points\": 40\n  },\n  {\n   \"key\": \"bill\",\n   \"gte\": 150,\n   \"points\": 30\n  },\n  {\n   \"key\": \"bill\",\n   \"gte\": 80,\n   \"lt\": 150,\n   \"points\": 15\n  },\n  {\n   \"key\": \"timeline\",\n   \"in\": [\n    \"asap\",\n    \"3m\"\n   ],\n   \"points\": 30\n  },\n  {\n   \"key\": \"timeline\",\n   \"in\": [\n    \"6m\"\n   ],\n   \"points\": 15\n  }\n ],\n \"tiers\": {\n  \"hot\": 70,\n  \"warm\": 40\n },\n \"closing\": {\n  \"Hot\": \"Thank you, {name}! You're a great fit. {owner} from our team will call you within 15 minutes 📞\",\n  \"Warm\": \"Thank you, {name}! We'll send you a quote by WhatsApp today.\",\n  \"Cold\": \"Thank you, {name}! Solar works best for homeowners, so we may not be the right fit yet. Message us any time.\"\n },\n \"doneReply\": \"Thanks, {name}! Your details are with our team. Type RESTART to start again.\"\n};\n\n// The conversation. Reads this chat's saved state, decides the next WhatsApp message(s),\n// and when all 5 answers are in: scores the lead, builds the Sheet row and the owner alert.\n// All wording, questions and scoring rules live in CONFIG (edit them, no other change needed).\nconst s = $('Settings').first().json;\nconst msg = $('Read messages').item.json;\nconst savedRow = $input.item.json || {};\nlet st = savedRow.state ? JSON.parse(savedRow.state) : null;\n\nconst fill = (t, vars) => t.replace(/\\{(\\w+)\\}/g, (_, k) => (vars[k] ?? ''));\nconst prettyPhone = (d) => (d.startsWith('1') && d.length === 11 ? `+1 ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7)}` : '+' + d);\nconst base = (to, p) => ({ messaging_product: 'whatsapp', recipient_type: 'individual', to, ...p });\nconst text = (to, body) => base(to, { type: 'text', text: { body, preview_url: false } });\nconst buttons = (to, body, opts) => base(to, { type: 'interactive', interactive: { type: 'button', body: { text: body },\n  action: { buttons: opts.slice(0, 3).map((b) => ({ type: 'reply', reply: { id: b.id, title: b.title.slice(0, 20) } })) } } });\nconst list = (to, body, label, opts) => base(to, { type: 'interactive', interactive: { type: 'list', body: { text: body },\n  action: { button: label.slice(0, 20), sections: [{ title: 'Options', rows: opts.slice(0, 10).map((r) => ({ id: r.id, title: r.title.slice(0, 24) })) }] } } });\nconst template = (to, name, lang, params) => base(to, { type: 'template', template: { name, language: { code: lang },\n  components: [{ type: 'body', parameters: params.map((t) => ({ type: 'text', text: String(t) })) }] } });\n\nconst ask = (q, answers) => {\n  const body = fill(q.ask, answers);\n  if (q.type === 'buttons') return buttons(msg.from, body, q.options);\n  if (q.type === 'list') return list(msg.from, body, q.button || 'Choose', q.options);\n  return text(msg.from, body);\n};\nconst label = (key, id) => (((CONFIG.questions.find((q) => q.key === key) || {}).options || []).find((o) => o.id === id) || {}).title || id;\n\nfunction parseAnswer(q) {\n  const raw = (msg.text || '').trim();\n  if (q.type === 'text') {\n    if (!raw) return null;\n    if (q.pattern && !new RegExp(q.pattern).test(raw)) return null;\n    return q.key === 'name' ? raw.split(/\\s+/)[0].replace(/^./, (c) => c.toUpperCase()) : raw;\n  }\n  if (q.type === 'number') {\n    const m = raw.replace(/,/g, '').match(/\\d+(\\.\\d+)?/);\n    return m ? Math.round(Number(m[0])) : null;\n  }\n  const id = msg.buttonId || msg.listId;\n  if (id && q.options.some((o) => o.id === id)) return id;\n  const typed = raw.toLowerCase();\n  const hit = q.options.find((o) => o.id === typed || o.title.toLowerCase() === typed || o.title.toLowerCase().startsWith(typed + ' ') || (typed.length > 2 && o.title.toLowerCase().includes(typed)));\n  if (hit) return hit.id;\n  if (q.key === 'owner' && /^(y|yes|yeah|yep)$/i.test(raw)) return 'yes';\n  if (q.key === 'owner' && /^(n|no|nope)$/i.test(raw)) return 'no';\n  return null;\n}\n\nfunction score(a) {\n  let pts = 0;\n  for (const r of CONFIG.scoring) {\n    const v = a[r.key];\n    if (r.equals !== undefined && v === r.equals) pts += r.points;\n    else if (r.in && r.in.includes(v)) pts += r.points;\n    else if (r.gte !== undefined && typeof v === 'number' && v >= r.gte && (r.lt === undefined || v < r.lt)) pts += r.points;\n  }\n  return { pts, tier: pts >= CONFIG.tiers.hot ? 'Hot' : pts >= CONFIG.tiers.warm ? 'Warm' : 'Cold' };\n}\n\n// Duplicate delivery (Meta retries): answer once only\nif (st && (st.seen || []).includes(msg.id)) {\n  return { json: { phone: msg.from, state: savedRow.state, skipped: true, sends: [], row: null, rowB64: null, tier: st.tier || null, alert: null } };\n}\nif (/^restart$/i.test((msg.text || '').trim())) st = null;\n\nconst sends = [];\nlet row = null;\nlet alert = null;\n\nif (!st) {\n  st = { step: 0, answers: {}, phone: prettyPhone(msg.from), seen: [] };\n  sends.push(ask(CONFIG.questions[0], st.answers));\n} else if (st.done) {\n  sends.push(text(msg.from, fill(CONFIG.doneReply, st.answers)));\n} else {\n  const q = CONFIG.questions[st.step];\n  const val = parseAnswer(q);\n  if (val === null) {\n    sends.push(text(msg.from, q.retry || \"Sorry, I didn't get that.\"));\n    if (q.type !== 'text' && q.type !== 'number') sends.push(ask(q, st.answers));\n  } else {\n    st.answers[q.key] = val;\n    st.step += 1;\n    if (st.step < CONFIG.questions.length) {\n      sends.push(ask(CONFIG.questions[st.step], st.answers));\n    } else {\n      const { pts, tier } = score(st.answers);\n      const a = st.answers;\n      Object.assign(st, { done: true, score: pts, tier });\n      sends.push(text(msg.from, fill(CONFIG.closing[tier], { ...a, owner: CONFIG.ownerName })));\n      const when = new Date().toLocaleString('en-US', { timeZone: CONFIG.timeZone, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });\n      row = [when, a.name, st.phone, a.zip, a.bill, label('owner', a.owner), label('timeline', a.timeline), pts, tier];\n      if (tier === 'Hot') {\n        // Business-initiated message to the owner: must be an approved utility template.\n        alert = template(s.ownerPhone, CONFIG.alertTemplate.name, CONFIG.alertTemplate.lang,\n          [a.name, pts, `ZIP ${a.zip}, bill $${a.bill}/mo, ${label('timeline', a.timeline).toLowerCase()}`, st.phone]);\n      }\n    }\n  }\n}\nst.seen = [...(st.seen || []), msg.id].slice(-20);\nconst rowB64 = row ? Buffer.from(JSON.stringify({ sheetId: s.sheetId, range: s.sheetRange, row })).toString('base64') : null;\nreturn { json: { phone: msg.from, state: JSON.stringify(st), skipped: false, sends, row, rowB64, tier: st.tier || null, alert } };\n"
+      }
+    },
+    {
+      "id": "b69db6c0-78c4-b22a-1a9d-5f81bed3e435",
+      "name": "Save chat state",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "wa_lead_sessions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ $json.phone }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone": "={{ $json.phone }}",
+            "state": "={{ $json.state }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "state",
+              "displayName": "state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7100c62d-7800-9e6c-6566-643b2d6c17ea",
+      "name": "Messages to send",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// One item per outgoing WhatsApp message, in order (a retry can be 2 messages).\nreturn $('Next step').all().flatMap((i) => (i.json.sends || []).map((payload) => ({ json: { payload } })));\n"
+      }
+    },
+    {
+      "id": "06fa0c80-ac23-ab9d-8377-aed41b759612",
+      "name": "Send WhatsApp message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.graphBase }}/{{ $('Settings').first().json.phoneNumberId }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 0
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token"
+        }
+      }
+    },
+    {
+      "id": "6ed0d18a-22ff-1df4-a8cf-d3286fa4a472",
+      "name": "Lead finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d44df867-08eb-7ff2-809e-c23d7919cd91",
+              "leftValue": "={{ !!$('Next step').item.json.row }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "5f7715df-c501-0f3b-7de0-2b30fbe6121b",
+      "name": "Save lead (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1540,
+        440
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Settings').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads (n8n)"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "value": {
+            "Time": "={{ $('Next step').item.json.row[0] }}",
+            "Name": "={{ $('Next step').item.json.row[1] }}",
+            "WhatsApp": "={{ $('Next step').item.json.row[2] }}",
+            "ZIP": "={{ $('Next step').item.json.row[3] }}",
+            "Bill $/mo": "={{ $('Next step').item.json.row[4] }}",
+            "Owns home": "={{ $('Next step').item.json.row[5] }}",
+            "Timeline": "={{ $('Next step').item.json.row[6] }}",
+            "Score": "={{ $('Next step').item.json.row[7] }}",
+            "Status": "={{ $('Next step').item.json.row[8] }}"
+          },
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "WhatsApp",
+              "displayName": "WhatsApp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ZIP",
+              "displayName": "ZIP",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Bill $/mo",
+              "displayName": "Bill $/mo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Owns home",
+              "displayName": "Owns home",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timeline",
+              "displayName": "Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Score",
+              "displayName": "Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "disabled": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "f28023c6-bb5d-0dfb-e2ac-ddb0f20e8820",
+      "name": "Save lead (gws CLI, local test)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        440
+      ],
+      "parameters": {
+        "command": "=node \"E:/Upwork-Demos/code/n8n-lead-qualifier/test/save-row.mjs\" {{ $('Next step').item.json.rowB64 }}"
+      },
+      "disabled": true
+    },
+    {
+      "id": "974a262c-46a2-12d9-b1da-60e19cca7aed",
+      "name": "Hot lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c124d26f-165a-fee9-e71f-a637659753b9",
+              "leftValue": "={{ $('Next step').item.json.tier }}",
+              "rightValue": "Hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "de0e6e19-a3fc-1489-fef2-877ed9047193",
+      "name": "Alert owner on WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        440
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.graphBase }}/{{ $('Settings').first().json.phoneNumberId }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Next step').item.json.alert) }}",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WhatsApp webhook (GET)": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp webhook (POST)": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Meta handshake?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta handshake?": {
+      "main": [
+        [
+          {
+            "node": "Answer handshake",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check signature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer handshake": {
+      "main": [
+        [
+          {
+            "node": "Reply to Meta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check signature": {
+      "main": [
+        [
+          {
+            "node": "Signature OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature OK?": {
+      "main": [
+        [
+          {
+            "node": "OK to Meta (200)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject (401)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OK to Meta (200)": {
+      "main": [
+        [
+          {
+            "node": "Read messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read messages": {
+      "main": [
+        [
+          {
+            "node": "Load chat state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load chat state": {
+      "main": [
+        [
+          {
+            "node": "Next step",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Next step": {
+      "main": [
+        [
+          {
+            "node": "Save chat state",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Lead finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save chat state": {
+      "main": [
+        [
+          {
+            "node": "Messages to send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messages to send": {
+      "main": [
+        [
+          {
+            "node": "Send WhatsApp message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead finished?": {
+      "main": [
+        [
+          {
+            "node": "Save lead (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Save lead (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Save lead (gws CLI, local test)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save lead (gws CLI, local test)": {
+      "main": [
+        [
+          {
+            "node": "Hot lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hot lead?": {
+      "main": [
+        [
+          {
+            "node": "Alert owner on WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
